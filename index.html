@@ -6,58 +6,43 @@
 <title>古風點名表</title>
 
 <style>
-/* ===== 共用變數（白天） ===== */
 :root {
   --bg: linear-gradient(135deg, #e8dfc8, #cbb994, #a68b5b);
-  --card: rgba(255,255,255,0.85);
+  --card: rgba(255,255,255,0.88);
   --border: #7a6442;
   --header: #d8c79a;
   --sticky: #f3ead1;
   --text: #2b1d10;
 }
 
-/* ===== 夜間模式 ===== */
-body.dark {
-  --bg: linear-gradient(135deg, #0f172a, #020617);
-  --card: rgba(15,23,42,0.85);
-  --border: #64748b;
-  --header: #1e293b;
-  --sticky: #0f172a;
-  --text: #e5e7eb;
-}
-
-/* ===== 基本 ===== */
 body {
   margin: 0;
-  font-family: "Noto Serif TC", "KaiTi", serif;
   background: var(--bg);
+  font-family: "Noto Serif TC", "KaiTi", serif;
   color: var(--text);
 }
 
-/* ===== 容器 ===== */
 .container {
   margin: 12px;
   padding: 12px;
   background: var(--card);
   border-radius: 14px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
 }
 
-/* ===== 標題 ===== */
 h2 {
   text-align: center;
-  margin: 6px 0 10px;
   letter-spacing: 6px;
+  margin: 8px 0 12px;
 }
 
-/* ===== 控制區 ===== */
 .controls {
   display: flex;
   gap: 8px;
   margin-bottom: 10px;
 }
 
-button {
+button.main {
   flex: 1;
   padding: 12px 0;
   font-size: 16px;
@@ -67,11 +52,6 @@ button {
   color: #fff;
 }
 
-body.dark button {
-  background: linear-gradient(135deg, #334155, #0f172a);
-}
-
-/* ===== 表格滑動 ===== */
 .table-wrap {
   overflow-x: auto;
 }
@@ -80,14 +60,15 @@ body.dark button {
 table {
   border-collapse: collapse;
   min-width: 100%;
-  background: var(--card);
+  background: rgba(255,255,255,0.95);
 }
 
 th, td {
   border: 1px solid var(--border);
-  padding: 10px;
-  min-width: 70px;
+  padding: 8px;
+  min-width: 80px;
   text-align: center;
+  position: relative;
 }
 
 th {
@@ -112,6 +93,21 @@ td.clickable {
   font-size: 22px;
   cursor: pointer;
 }
+
+/* ===== 刪除按鈕 ===== */
+.delete-btn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  border: none;
+  background: #8b0000;
+  color: #fff;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+  cursor: pointer;
+}
 </style>
 </head>
 
@@ -121,18 +117,17 @@ td.clickable {
   <h2>點 名 冊</h2>
 
   <div class="controls">
-    <button onclick="addRow()">新增姓名</button>
-    <button onclick="addColumn()">新增時間</button>
-    <button onclick="toggleDark()">🌙 夜間</button>
+    <button class="main" onclick="addRow()">新增姓名</button>
+    <button class="main" onclick="addColumn()">新增時間</button>
   </div>
 
   <div class="table-wrap">
     <table id="attendanceTable">
       <thead>
         <tr>
-          <th contenteditable="true">姓名</th>
-          <th contenteditable="true">第一堂</th>
-          <th contenteditable="true">第二堂</th>
+          <th>姓名</th>
+          <th>第一堂</th>
+          <th>第二堂</th>
         </tr>
       </thead>
       <tbody>
@@ -154,7 +149,7 @@ td.clickable {
 <script>
 const table = document.getElementById("attendanceTable");
 
-/* 勾叉切換 */
+/* ===== 勾叉切換 ===== */
 function initClickable() {
   table.querySelectorAll(".clickable").forEach(td => {
     td.onclick = () => {
@@ -164,12 +159,47 @@ function initClickable() {
     };
   });
 }
-initClickable();
 
-/* 新增姓名 */
+/* ===== 建立刪除按鈕 ===== */
+function refreshDeleteButtons() {
+  // 清掉舊的
+  table.querySelectorAll(".delete-btn").forEach(b => b.remove());
+
+  // 刪「列」
+  table.querySelectorAll("tbody tr").forEach(tr => {
+    const td = tr.children[0];
+    const btn = document.createElement("button");
+    btn.textContent = "✕";
+    btn.className = "delete-btn";
+    btn.onclick = () => tr.remove();
+    td.appendChild(btn);
+  });
+
+  // 刪「欄」
+  const ths = table.querySelectorAll("thead th");
+  ths.forEach((th, index) => {
+    if (index === 0) return; // 不刪姓名欄
+    const btn = document.createElement("button");
+    btn.textContent = "✕";
+    btn.className = "delete-btn";
+    btn.onclick = () => deleteColumn(index);
+    th.appendChild(btn);
+  });
+}
+
+/* ===== 刪欄 ===== */
+function deleteColumn(index) {
+  table.querySelectorAll("tr").forEach(tr => {
+    if (tr.children[index]) tr.children[index].remove();
+  });
+  refreshDeleteButtons();
+}
+
+/* ===== 新增姓名 ===== */
 function addRow() {
   const tr = document.createElement("tr");
   const cols = table.querySelectorAll("thead th").length;
+
   for (let i = 0; i < cols; i++) {
     const td = document.createElement("td");
     if (i === 0) {
@@ -182,9 +212,10 @@ function addRow() {
   }
   table.querySelector("tbody").appendChild(tr);
   initClickable();
+  refreshDeleteButtons();
 }
 
-/* 新增時間 */
+/* ===== 新增時間 ===== */
 function addColumn() {
   const th = document.createElement("th");
   th.contentEditable = "true";
@@ -197,12 +228,12 @@ function addColumn() {
     tr.appendChild(td);
   });
   initClickable();
+  refreshDeleteButtons();
 }
 
-/* 夜間模式切換 */
-function toggleDark() {
-  document.body.classList.toggle("dark");
-}
+/* 初始化 */
+initClickable();
+refreshDeleteButtons();
 </script>
 
 </body>
