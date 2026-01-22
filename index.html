@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>古風點名表</title>
+
+<style>
+/* ===== 共用變數（白天） ===== */
+:root {
+  --bg: linear-gradient(135deg, #e8dfc8, #cbb994, #a68b5b);
+  --card: rgba(255,255,255,0.85);
+  --border: #7a6442;
+  --header: #d8c79a;
+  --sticky: #f3ead1;
+  --text: #2b1d10;
+}
+
+/* ===== 夜間模式 ===== */
+body.dark {
+  --bg: linear-gradient(135deg, #0f172a, #020617);
+  --card: rgba(15,23,42,0.85);
+  --border: #64748b;
+  --header: #1e293b;
+  --sticky: #0f172a;
+  --text: #e5e7eb;
+}
+
+/* ===== 基本 ===== */
+body {
+  margin: 0;
+  font-family: "Noto Serif TC", "KaiTi", serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ===== 容器 ===== */
+.container {
+  margin: 12px;
+  padding: 12px;
+  background: var(--card);
+  border-radius: 14px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+}
+
+/* ===== 標題 ===== */
+h2 {
+  text-align: center;
+  margin: 6px 0 10px;
+  letter-spacing: 6px;
+}
+
+/* ===== 控制區 ===== */
+.controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+button {
+  flex: 1;
+  padding: 12px 0;
+  font-size: 16px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #8b6f3d, #c2a96a);
+  color: #fff;
+}
+
+body.dark button {
+  background: linear-gradient(135deg, #334155, #0f172a);
+}
+
+/* ===== 表格滑動 ===== */
+.table-wrap {
+  overflow-x: auto;
+}
+
+/* ===== 表格 ===== */
+table {
+  border-collapse: collapse;
+  min-width: 100%;
+  background: var(--card);
+}
+
+th, td {
+  border: 1px solid var(--border);
+  padding: 10px;
+  min-width: 70px;
+  text-align: center;
+}
+
+th {
+  background: var(--header);
+}
+
+td:first-child,
+th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--sticky);
+  z-index: 2;
+}
+
+/* ===== 可編輯 ===== */
+[contenteditable="true"] {
+  outline: none;
+}
+
+/* ===== 點擊格 ===== */
+td.clickable {
+  font-size: 22px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>點 名 冊</h2>
+
+  <div class="controls">
+    <button onclick="addRow()">新增姓名</button>
+    <button onclick="addColumn()">新增時間</button>
+    <button onclick="toggleDark()">🌙 夜間</button>
+  </div>
+
+  <div class="table-wrap">
+    <table id="attendanceTable">
+      <thead>
+        <tr>
+          <th contenteditable="true">姓名</th>
+          <th contenteditable="true">第一堂</th>
+          <th contenteditable="true">第二堂</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td contenteditable="true">張三</td>
+          <td class="clickable"></td>
+          <td class="clickable"></td>
+        </tr>
+        <tr>
+          <td contenteditable="true">李四</td>
+          <td class="clickable"></td>
+          <td class="clickable"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const table = document.getElementById("attendanceTable");
+
+/* 勾叉切換 */
+function initClickable() {
+  table.querySelectorAll(".clickable").forEach(td => {
+    td.onclick = () => {
+      if (td.textContent === "") td.textContent = "✅";
+      else if (td.textContent === "✅") td.textContent = "❌";
+      else td.textContent = "";
+    };
+  });
+}
+initClickable();
+
+/* 新增姓名 */
+function addRow() {
+  const tr = document.createElement("tr");
+  const cols = table.querySelectorAll("thead th").length;
+  for (let i = 0; i < cols; i++) {
+    const td = document.createElement("td");
+    if (i === 0) {
+      td.contentEditable = "true";
+      td.textContent = "新姓名";
+    } else {
+      td.className = "clickable";
+    }
+    tr.appendChild(td);
+  }
+  table.querySelector("tbody").appendChild(tr);
+  initClickable();
+}
+
+/* 新增時間 */
+function addColumn() {
+  const th = document.createElement("th");
+  th.contentEditable = "true";
+  th.textContent = "新時間";
+  table.querySelector("thead tr").appendChild(th);
+
+  table.querySelectorAll("tbody tr").forEach(tr => {
+    const td = document.createElement("td");
+    td.className = "clickable";
+    tr.appendChild(td);
+  });
+  initClickable();
+}
+
+/* 夜間模式切換 */
+function toggleDark() {
+  document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
